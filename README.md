@@ -6,7 +6,10 @@ Ett gratis 2D-webbspel i stil med Chrome Dino där du styr en springande gris. H
 
 ## Funktioner
 
-- Tre banor: Bondgården, Skogen och Staden, var och en med egen palett, parallax-bakgrund och egna hinder
+- Fyra banor: Bondgården, Skogen, Staden och Öknen, med egna färger, bakgrunder och hinder
+- Samla kronor: äpplen ger 2 kr och tryfflar 10 kr
+- Köp och välj grisar: lerig gris (300 kr), vildsvin (500 kr), ullsvin (1 000 kr) och penselsvin (1 400 kr)
+- Lås upp Skogen (500 kr), Staden (1 000 kr) och Öknen (1 500 kr); Skogen och Staden har högre fart
 - Variabel hopphöjd, ducka och snabbdyk, hastighet som ökar gradvis
 - Dag/natt-cykel var 400:e poäng
 - Partikeleffekter, svävande poängtexter och syntetiserat retroljud (Web Audio API)
@@ -20,11 +23,11 @@ Ett gratis 2D-webbspel i stil med Chrome Dino där du styr en springande gris. H
 | Hoppa | Mellanslag / ↑ / W (håll = högre) | Håll höger halva |
 | Ducka / snabbdyk | ↓ / S | Håll vänster halva eller svep nedåt |
 | Paus | P | Pausknappen |
-| Välj bana | 1–3 i menyn | Tryck på banan |
+| Välj bana | 1–4 i menyn | Tryck på banan |
 
 ## Teknik
 
-En enda fristående `index.html` med inline CSS och vanilla JavaScript. Inga beroenden, inget byggsteg. Öppna filen direkt i webbläsaren eller servera mappen statiskt.
+Spelet är uppdelat i `index.html` (sidstruktur), `styles.css` (utseende) och `game.js` (spel och styrning). Byggs utan beroenden. Öppna `index.html` direkt i webbläsaren eller servera mappen statiskt.
 
 ## Publicera med GitHub Pages
 
