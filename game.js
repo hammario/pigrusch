@@ -378,7 +378,11 @@ function drawBg(cy){
   }else if(G.lvl==='jungle'){
     const deep=mixC('#14583d','#102a31',n*.72),leaf=mixC('#3da65c','#183b38',n*.75),light=mixC('#78c85c','#315044',n*.65);
     const trunk=mixC('#765237','#302f32',n*.7),rock=mixC('#71836a','#3b4b50',n*.65),rockLight=mixC('#9aaa7c','#687780',n*.65);
-    hills(G.dist*.025,GY-24,24,.004,deep);
+    const mountainFar=mixC('#5e9d72','#29463e',n*.68),mountainNear=mixC('#397e5c','#1d3b36',n*.7);
+    each(G.dist*.018,205,(x,i)=>{const w=150+hash(i+790)*95,h=27+hash(i+791)*35,b=GY-16;c.fillStyle=mountainFar;c.beginPath();c.moveTo(x,b);c.quadraticCurveTo(x+w*.16,b-h*.72,x+w*.43,b-h);c.quadraticCurveTo(x+w*.73,b-h*.93,x+w,b);c.closePath();c.fill()});
+    each(G.dist*.052,154,(x,i)=>{const w=125+hash(i+800)*80,h=20+hash(i+801)*27,b=GY-12;c.fillStyle=mountainNear;c.beginPath();c.moveTo(x,b);c.quadraticCurveTo(x+w*.2,b-h*.7,x+w*.48,b-h);c.quadraticCurveTo(x+w*.76,b-h*.88,x+w,b);c.closePath();c.fill()});
+    hills(G.dist*.025,GY-22,18,.004,deep);
+    hills(G.dist*.07,GY-14,8,.01,mountainNear);
     // Massive canopy trees in the far background
     each(G.dist*.045,148,(x,i)=>{
       const h=GY*(.42+hash(i+701)*.36),w=34+hash(i+702)*36,top=GY-h,cw=34+hash(i+703)*32,ch=17+hash(i+704)*15;
