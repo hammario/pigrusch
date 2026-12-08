@@ -6,8 +6,9 @@ Ett gratis 2D-webbspel i stil med Chrome Dino där du styr en springande gris. H
 
 ## Funktioner
 
-- Fem banor: Bondgården, Skogen, Staden, Öknen och bonusbanan Antarktis, med egna färger, bakgrunder och hinder
-- Lås upp Antarktis genom att få över 5 000 poäng på var och en av de fyra vanliga banorna; bonusbanan kan inte köpas
+- Sex banor: Bondgården, Skogen, Staden, Öknen, Regnskogen och bonusbanan Antarktis, med egna färger, bakgrunder och hinder
+- Köp Regnskogen för 400 kr; den har stenar, kort bambu och tropiska fåglar
+- Lås upp Antarktis genom att få över 5 000 poäng på var och en av de fem vanliga banorna; bonusbanan kan inte köpas
 - Samla kronor: äpplen ger 2 kr och tryfflar 10 kr
 - Köp och välj grisar: lerig gris (300 kr), vildsvin (500 kr), ullsvin (1 000 kr) och penselsvin (1 400 kr)
 - Lås upp Skogen (500 kr), Staden (1 000 kr) och Öknen (1 500 kr); Skogen och Staden har högre fart
@@ -24,7 +25,7 @@ Ett gratis 2D-webbspel i stil med Chrome Dino där du styr en springande gris. H
 | Hoppa | Mellanslag / ↑ / W (håll = högre) | Håll höger halva |
 | Ducka / snabbdyk | ↓ / S | Håll vänster halva eller svep nedåt |
 | Paus | P | Pausknappen |
-| Välj bana | 1–5 i menyn | Tryck på banan |
+| Välj bana | 1–6 i menyn | Tryck på banan |
 
 ## Teknik
 

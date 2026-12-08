@@ -29,6 +29,10 @@ const LV={
     sky:[['#78c4c6','#d9f1d4'],['#cf6a5a','#f1b37c'],['#06171a','#1a3a37'],['#6c85b8','#f3caa1']],
     far:['#6f9e8a','#163032'],mid:['#3f7a4a','#12291f'],top:['#5aa63f','#467e3a'],gnd:['#76512f','#55432f'],mark:'#57391f',
     pit:['#2c180a','#5b3719','#84603a'],dust:'#cdb38a',gtypes:['stump','rock'],bird:'owl'},
+  jungle:{name:'Regnskogen',desc:'Stenar, kort bambu och tropiska fåglar',price:400,speed:1.1,
+    sky:[['#55c9b0','#d3f5b0'],['#ef9b65','#ffe09b'],['#102d40','#245445'],['#7ab7b0','#ffe0ac']],
+    far:['#4c9973','#183e3c'],mid:['#26734d','#123a30'],top:['#48a85b','#2d744a'],gnd:['#6d5737','#3d4931'],mark:'#a5c96c',
+    pit:['#183b2c','#315c38','#6d8750'],dust:'#b8cf82',gtypes:['rock','bamboo'],bird:'parrot'},
   city:{name:'Staden',desc:'Snabbare bana · Orange koner, röda bänkar och kråkor',price:1000,speed:1.3,
     sky:[['#86b6e6','#e3edf8'],['#a7507b','#f59b6e'],['#0c0e25','#282b55'],['#8e89c8','#ffd0b1']],
     far:['#a9b6c8','#23284a'],mid:['#7c8aa0','#1b2040'],top:['#c9c9d1','#a2a2b0'],gnd:['#5c5e66','#4a4c5e'],mark:'#ffd23f',
@@ -37,12 +41,12 @@ const LV={
     sky:[['#64bde2','#f8dfae'],['#dc7558','#f4bd82'],['#201b3d','#553b59'],['#bd7891','#f8c99a']],
     far:['#e8b866','#493c48'],mid:['#d6974e','#70443d'],top:['#eab65f','#a96b48'],gnd:['#e3ad60','#8d5943'],mark:'#f6d488',
     pit:['#9b6036','#d39850','#f3d37e'],dust:'#e8bd7c',gtypes:['cactus','rock'],bird:'vulture'},
-  antarctica:{name:'Antarktis',desc:'Bonusbana · Rekord över 5 000 på alla fyra banor',bonus:true,speed:1.2,
+  antarctica:{name:'Antarktis',desc:'Bonusbana · Rekord över 5 000 på alla vanliga banor',bonus:true,speed:1.2,
     sky:[['#347ca8','#d8f6ff'],['#9b6bd1','#ffe0f0'],['#081a46','#183c74'],['#658bd0','#ffe3e8']],
     far:['#d3efff','#7898c9'],mid:['#b8e3f7','#718ec2'],top:['#f5fcff','#b9e8f7'],gnd:['#d6f4ff','#91c9e8'],mark:'#ffffff',
     pit:['#4b91bd','#83c9e8','#e6fbff'],dust:'#f4fdff',gtypes:['iceberg','seal'],bird:'skua'}
 };
-const REGULAR_LEVELS=['farm','forest','city','desert'];
+const REGULAR_LEVELS=['farm','forest','city','desert','jungle'];
 const NIGHT=[0,.55,1,.5];
 
 /* ---------- Canvas & skalning ---------- */
@@ -144,9 +148,9 @@ if(isTouch)$('helpTxt').textContent='Håll höger halva för att hoppa (längre 
 
 function renderShop(){
   $('levels').innerHTML=Object.keys(LV).map((k,i)=>{const L=LV[k],unlocked=ownsLevel(k);
-    const action=unlocked?'Spela':L.bonus?`Låst · Rekord ${bonusProgress()}/4`:money>=L.price?`Köp för ${L.price} kr`:`Låst · ${L.price} kr`;
+    const action=unlocked?'Spela':L.bonus?`Låst · Rekord ${bonusProgress()}/${REGULAR_LEVELS.length}`:money>=L.price?`Köp för ${L.price} kr`:`Låst · ${L.price} kr`;
     return `<button class="lv${unlocked?'':' locked'}" data-k="${k}" aria-label="${L.name}: ${action}" style="--a:${L.sky[0][0]};--b:${L.sky[0][1]};--g:${L.top[0]};--d:${L.gnd[0]}"><span class="sw"></span><span class="meta"><span class="nm"><i>${i+1}</i>${L.name}</span><span class="ds">${L.desc}</span><span class="hs">Rekord <b>${getHi(k)}</b></span><span class="shop-action">${action}</span></span></button>`}).join('');
-  $('levels').querySelectorAll('.lv').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.k;if(ownsLevel(k))startGame(k);else if(LV[k].bonus)shopMsgEl.textContent=`Rekord över 5 000 på varje vanlig bana låser upp Antarktis. ${bonusProgress()} av 4 klara.`;else buyLevel(k)}));
+  $('levels').querySelectorAll('.lv').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.k;if(ownsLevel(k))startGame(k);else if(LV[k].bonus)shopMsgEl.textContent=`Rekord över 5 000 på varje vanlig bana låser upp Antarktis. ${bonusProgress()} av ${REGULAR_LEVELS.length} klara.`;else buyLevel(k)}));
   $('pigs').innerHTML=Object.entries(PIGS).map(([k,p])=>{const owned=ownedPigs.has(k),selected=selectedPig===k;const action=selected?'Vald':owned?'Välj':`Köp · ${p.price} kr`;
     return `<button class="pig-card${selected?' selected':''}" data-pig="${k}" aria-label="${p.name}: ${action}"><span class="pig-icon">${p.icon}</span><span class="pig-name">${p.name}</span><span class="pig-price">${action}</span></button>`}).join('');
   $('pigs').querySelectorAll('.pig-card').forEach(b=>b.addEventListener('click',()=>buyOrSelectPig(b.dataset.pig)));
@@ -209,6 +213,7 @@ const GT={
   bike:()=>[rnd(44,56)|0,rnd(34,40)|0],
   bench:()=>[rnd(44,56)|0,rnd(32,38)|0],
   cactus:()=>Math.random()<.6?[30,44]:[38,56],
+  bamboo:()=>[rnd(30,40)|0,rnd(34,44)|0],
   iceberg:()=>[rnd(36,58)|0,rnd(32,54)|0],seal:()=>[rnd(42,58)|0,rnd(24,34)|0]
 };
 function spawn(){
@@ -370,6 +375,16 @@ function drawBg(cy){
         c.fillStyle=n>.1?'#ffe9a8':mixC('#e8e8f0','#555',n);circle(x+2,GY-55,4);c.fill()}
       else{c.fillStyle=mixC('#5e9a52','#173022',n*.85);circle(x,GY-12,13);c.fill();circle(x+14,GY-10,10);c.fill()}
     });
+  }else if(G.lvl==='jungle'){
+    const deep=mixC('#14583d','#102a31',n*.72),leaf=mixC('#3da65c','#183b38',n*.75),light=mixC('#78c85c','#315044',n*.65);
+    hills(G.dist*.035,GY-30,20,.005,deep);
+    each(G.dist*.12,92,(x,i)=>{
+      const h=65+hash(i+701)*85,lean=(hash(i+702)-.5)*16;
+      c.strokeStyle=deep;c.lineWidth=7+hash(i+703)*5;c.beginPath();c.moveTo(x,GY-5);c.quadraticCurveTo(x+lean,GY-h*.55,x+lean*1.3,GY-h);c.stroke();
+      c.fillStyle=leaf;for(let j=0;j<5;j++){const a=j*Math.PI*.4;c.beginPath();c.ellipse(x+lean*1.3+Math.cos(a)*16,GY-h+Math.sin(a)*11,22,9,a,0,Math.PI*2);c.fill()}
+      c.fillStyle=light;circle(x+lean*1.3,GY-h,8+hash(i+704)*6);c.fill();
+    });
+    each(G.dist*.24,64,(x,i)=>{const y=GY-28-hash(i+730)*55;c.fillStyle=mid;ell(x,y,18+hash(i+731)*14,12+hash(i+732)*8);c.fill();c.fillStyle=light;circle(x+8,y-6,5);c.fill()});
   }else if(G.lvl==='antarctica'){
     const distant=mixC('#b9e8ff','#304b83',n*.8),close=mixC('#e7f8ff','#536d9e',n*.75);
     hills(G.dist*.025,GY-44,32,.004,distant);
@@ -440,6 +455,7 @@ function drawObs(o){
       c.strokeStyle='#33323a';c.lineWidth=2.5;line(seatX-5,seatY,seatX+5,seatY);c.stroke();line(barX-3,barY,barX+5,barY-2);c.stroke();line(crank-5,crankY+4,crank+5,crankY-4);c.stroke();
       c.fillStyle='#ffe066';circle(crank,crankY,2.2);c.fill();break}
     case 'cactus':{c.fillStyle='#26734b';rrp(x+w*.34,y+4,w*.32,h-4,9);c.fill();rrp(x+1,y+h*.38,w*.42,7,3);c.fill();c.fillRect(x+1,y+h*.25,7,h*.16);rrp(x+w*.58,y+h*.55,w*.4,7,3);c.fill();c.fillRect(x+w*.83,y+h*.39,7,h*.17);c.strokeStyle='#d9efaa';c.lineWidth=1;for(let k=0;k<5;k++){const yy=y+10+k*8;line(x+w*.4,yy,x+w*.31,yy+3);line(x+w*.6,yy+4,x+w*.69,yy+7)}break}
+    case 'bamboo':{const stems=3,sw=Math.max(6,w*.2);for(let i=0;i<stems;i++){const bx=x+3+i*(w-8)/(stems-1),bh=h*(.68+((i*7)%3)*.1),by=y+h-bh;rrp(bx,by,sw,bh,3);fs(i===1?'#70b94a':'#4d9b43','#285f39',1.2);c.strokeStyle='rgba(213,239,130,.8)';c.lineWidth=1;for(let j=1;j<3;j++)line(bx+1,by+bh*j/3,bx+sw-1,by+bh*j/3);c.stroke();c.strokeStyle='#347b3b';c.lineWidth=2;line(bx+sw/2,by+2,bx+sw/2-5,by-5);c.stroke();c.fillStyle='#56a94b';c.beginPath();c.ellipse(bx+sw/2-8,by-5,7,2.5,-.4,0,Math.PI*2);c.fill();c.beginPath();c.ellipse(bx+sw/2+5,by+5,6,2.2,.45,0,Math.PI*2);c.fill()}break}
     case 'iceberg':{c.beginPath();c.moveTo(x,y+h);c.lineTo(x+w*.12,y+h*.55);c.lineTo(x+w*.34,y+h*.12);c.lineTo(x+w*.48,y+h*.42);c.lineTo(x+w*.7,y);c.lineTo(x+w*.94,y+h*.48);c.lineTo(x+w,y+h);c.closePath();fs('#dff8ff','#78b8d5',2);c.fillStyle='rgba(255,255,255,.8)';c.beginPath();c.moveTo(x+w*.34,y+h*.12);c.lineTo(x+w*.48,y+h*.42);c.lineTo(x+w*.42,y+h*.38);c.closePath();c.fill();c.strokeStyle='rgba(83,165,204,.7)';c.lineWidth=1.5;line(x+w*.2,y+h*.72,x+w*.38,y+h*.83);line(x+w*.63,y+h*.62,x+w*.79,y+h*.55);break}
     case 'seal':{ell(x+w*.52,y+h*.69,w*.48,h*.3);fs('#637e91','#354b60',2);ell(x+w*.72,y+h*.37,w*.22,h*.2);fs('#829bab','#354b60',1.5);c.fillStyle='#1f2c3b';circle(x+w*.78,y+h*.34,1.5);c.fill();c.fillStyle='#8fd7ec';c.beginPath();c.ellipse(x+w*.2,y+h*.77,w*.25,h*.11,-.3,0,Math.PI*2);c.fill();c.strokeStyle='#d6f4ff';c.lineWidth=1;line(x+w*.76,y+h*.45,x+w*.88,y+h*.49);c.stroke();break}
     case 'cone':{const k=w>40?2:1,cw=w/k;for(let i=0;i<k;i++){const cx=x+cw*i+cw/2,b=y+h-5,l=cx-cw/2+3,r=cx+cw/2-3;rrp(cx-cw/2,b,cw,5,2);fs('#33343a');
@@ -463,7 +479,7 @@ function drawBird(o){
     c.fillStyle='#ffd23f';circle(-10,-1,3.8);c.fill();circle(-2,-1,3.8);c.fill();c.fillStyle='#1a1a1a';circle(-10.5,-1,1.8);c.fill();circle(-2.5,-1,1.8);c.fill();
     c.fillStyle='#e08a2a';c.beginPath();c.moveTo(-8,2);c.lineTo(-4,2);c.lineTo(-6,6);c.fill();
   }else{
-    const col=type==='crow'?['#262833','#454859','#f2a33a','#9aa0b8']:type==='vulture'?['#58423d','#765444','#e69b45','#b59570']:type==='skua'?['#4d5867','#8d9cad','#f1a94d','#d5e5f0']:['#9aa3b2','#6d7789','#f0a04a','#4a5262'];
+    const col=type==='crow'?['#262833','#454859','#f2a33a','#9aa0b8']:type==='vulture'?['#58423d','#765444','#e69b45','#b59570']:type==='skua'?['#4d5867','#8d9cad','#f1a94d','#d5e5f0']:type==='parrot'?['#ed4545','#21a56b','#ffd53d','#1b6fc1']:['#9aa3b2','#6d7789','#f0a04a','#4a5262'];
     c.fillStyle=col[0];c.beginPath();c.moveTo(14,0);c.lineTo(25,-5);c.lineTo(25,5);c.closePath();c.fill();
     ell(2,2,16,8.5);fs(col[0],col[3],1.5);
     if(type==='pigeon'){ell(-9,1,4.5,6.5);c.fillStyle='#5f9c86';c.fill()}
