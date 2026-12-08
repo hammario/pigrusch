@@ -377,14 +377,30 @@ function drawBg(cy){
     });
   }else if(G.lvl==='jungle'){
     const deep=mixC('#14583d','#102a31',n*.72),leaf=mixC('#3da65c','#183b38',n*.75),light=mixC('#78c85c','#315044',n*.65);
-    hills(G.dist*.035,GY-30,20,.005,deep);
-    each(G.dist*.12,92,(x,i)=>{
-      const h=65+hash(i+701)*85,lean=(hash(i+702)-.5)*16;
-      c.strokeStyle=deep;c.lineWidth=7+hash(i+703)*5;c.beginPath();c.moveTo(x,GY-5);c.quadraticCurveTo(x+lean,GY-h*.55,x+lean*1.3,GY-h);c.stroke();
-      c.fillStyle=leaf;for(let j=0;j<5;j++){const a=j*Math.PI*.4;c.beginPath();c.ellipse(x+lean*1.3+Math.cos(a)*16,GY-h+Math.sin(a)*11,22,9,a,0,Math.PI*2);c.fill()}
-      c.fillStyle=light;circle(x+lean*1.3,GY-h,8+hash(i+704)*6);c.fill();
+    const trunk=mixC('#765237','#302f32',n*.7),rock=mixC('#71836a','#3b4b50',n*.65),rockLight=mixC('#9aaa7c','#687780',n*.65);
+    hills(G.dist*.025,GY-24,24,.004,deep);
+    // Massive canopy trees in the far background
+    each(G.dist*.045,245,(x,i)=>{
+      const h=GY*(.58+hash(i+701)*.18),w=30+hash(i+702)*20,top=GY-h;
+      c.fillStyle=deep;c.beginPath();c.moveTo(x-w/2,GY+2);c.lineTo(x-w*.35,top+42);c.lineTo(x-w*.8,top+65);c.lineTo(x-w*.55,top+20);c.lineTo(x-w*.95,top+34);c.lineTo(x-w*.42,top-5);c.lineTo(x,top-26);c.lineTo(x+w*.48,top+4);c.lineTo(x+w*.9,top+30);c.lineTo(x+w*.48,top+44);c.lineTo(x+w*.34,GY+2);c.closePath();c.fill();
+      c.fillStyle=trunk;c.fillRect(x-w*.22,top+20,w*.44,h-18);
+      c.fillStyle=leaf;for(let j=0;j<5;j++){const a=j*Math.PI*.4;c.beginPath();c.ellipse(x+Math.cos(a)*34,top+Math.sin(a)*15,49,22,a,0,Math.PI*2);c.fill()}
+      c.fillStyle=light;circle(x,top-2,20+hash(i+703)*8);c.fill();
     });
-    each(G.dist*.24,64,(x,i)=>{const y=GY-28-hash(i+730)*55;c.fillStyle=mid;ell(x,y,18+hash(i+731)*14,12+hash(i+732)*8);c.fill();c.fillStyle=light;circle(x+8,y-6,5);c.fill()});
+    // Large rounded boulders among the trees
+    each(G.dist*.16,188,(x,i)=>{
+      const w=112+hash(i+720)*66,h=58+hash(i+721)*38,b=GY+5;
+      c.fillStyle=rock;c.beginPath();c.moveTo(x,b);c.lineTo(x+w*.06,b-h*.35);c.lineTo(x+w*.2,b-h*.72);c.lineTo(x+w*.42,b-h);c.lineTo(x+w*.61,b-h*.82);c.lineTo(x+w*.8,b-h*.92);c.lineTo(x+w*.96,b-h*.48);c.lineTo(x+w,b);c.closePath();c.fill();
+      c.fillStyle=rockLight;c.beginPath();c.moveTo(x+w*.2,b-h*.72);c.lineTo(x+w*.42,b-h);c.lineTo(x+w*.56,b-h*.77);c.lineTo(x+w*.48,b-h*.54);c.lineTo(x+w*.3,b-h*.48);c.closePath();c.fill();
+      c.fillStyle=light;ell(x+w*.72,b-h*.36,w*.09,3,-.25);c.fill();ell(x+w*.17,b-h*.22,w*.07,2,.2);c.fill();
+    });
+    // A closer layer of broad leafy trees
+    each(G.dist*.25,158,(x,i)=>{
+      const h=108+hash(i+740)*70,w=18+hash(i+741)*14,top=GY-h;
+      c.fillStyle=trunk;c.beginPath();c.moveTo(x-w/2,GY+2);c.lineTo(x-w*.26,top+14);c.lineTo(x+w*.22,top+14);c.lineTo(x+w/2,GY+2);c.closePath();c.fill();
+      c.fillStyle=mid;for(let j=0;j<4;j++){const a=j*Math.PI*.5;c.beginPath();c.ellipse(x+Math.cos(a)*25,top+Math.sin(a)*12,35,19,a,0,Math.PI*2);c.fill()}
+      c.fillStyle=light;circle(x+8,top-4,9);c.fill();
+    });
   }else if(G.lvl==='antarctica'){
     const distant=mixC('#b9e8ff','#304b83',n*.8),close=mixC('#e7f8ff','#536d9e',n*.75);
     hills(G.dist*.025,GY-44,32,.004,distant);
