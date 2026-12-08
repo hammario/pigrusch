@@ -33,7 +33,7 @@ const LV={
     sky:[['#86b6e6','#e3edf8'],['#a7507b','#f59b6e'],['#0c0e25','#282b55'],['#8e89c8','#ffd0b1']],
     far:['#a9b6c8','#23284a'],mid:['#7c8aa0','#1b2040'],top:['#c9c9d1','#a2a2b0'],gnd:['#5c5e66','#4a4c5e'],mark:'#ffd23f',
     pit:['#1f262e','#4d4a45','#8fa6bd'],dust:'#cfcfd6',gtypes:['bike','bench'],bird:'crow'},
-  desert:{name:'Öknen',desc:'Sanddyner, kaktusar och kvicksand',price:1500,speed:1,
+  desert:{name:'Öknen',desc:'Sand, stenar och berg långt bort',price:1500,speed:1,
     sky:[['#64bde2','#f8dfae'],['#dc7558','#f4bd82'],['#201b3d','#553b59'],['#bd7891','#f8c99a']],
     far:['#e8b866','#493c48'],mid:['#d6974e','#70443d'],top:['#eab65f','#a96b48'],gnd:['#e3ad60','#8d5943'],mark:'#f6d488',
     pit:['#9b6036','#d39850','#f3d37e'],dust:'#e8bd7c',gtypes:['cactus','rock'],bird:'vulture'}
@@ -115,20 +115,42 @@ const jumpSrc=new Set(),duckSrc=new Set();
 const $=id=>document.getElementById(id);
 const hud=$('hud'),scoreEl=$('score'),hiEl=$('hi'),menuEl=$('menu'),pauseEl=$('pause'),overEl=$('over'),hintsEl=$('hints');
 const moneyMenuEl=$('moneyMenu'),moneyHudEl=$('moneyHud'),shopMsgEl=$('shopMsg');
+const codeInputEl=$('codeInput'),redeemBtnEl=$('redeemBtn'),codeMsgEl=$('codeMsg');
 const PIGS={
   classic:{name:'Rosa gris',price:0,icon:'🐷'},
   muddy:{name:'Lerig gris',price:300,icon:'🐷'},
-  boar:{name:'Vildsvin',price:500,icon:'🐗'},
+  boar:{name:'Vildsvin',price:500,icon:'🐖'},
   woolly:{name:'Ullsvin',price:1000,icon:'🐖'},
   brush:{name:'Penselsvin',price:1400,icon:'🐗'}
 };
 let money=getMoney();
+const rewardUsesSaved=store.get('grisrusch_code_vup_uses',store.get('grisrusch_code_reward1000',store.get('grisrusch_code_pigs123','0')));
+let rewardCodeUses=Math.min(2,Math.max(0,parseInt(rewardUsesSaved,10)||0));
+let fhjCodeUsed=store.get('grisrusch_code_fhj','0')==='1';
 let ownedPigs=new Set(store.get('grisrusch_owned_pigs','classic').split(',').filter(Boolean));
 ownedPigs.add('classic');
 let selectedPig=store.get('grisrusch_pig','classic');
 if(!PIGS[selectedPig]||!ownedPigs.has(selectedPig))selectedPig='classic';
 function updateMoneyUI(){moneyMenuEl.textContent=money;moneyHudEl.textContent=money}
 function saveMoney(){store.set('grisrusch_money',money);updateMoneyUI()}
+function allRewardCodesUsed(){return rewardCodeUses>=2&&fhjCodeUsed}
+function redeemCode(){
+  const code=codeInputEl.value.trim().toLowerCase();let reward=0,message='';
+  if(code==='vup'){
+    if(rewardCodeUses>=2){codeMsgEl.textContent='vup är redan använd två gånger.';return}
+    rewardCodeUses++;store.set('grisrusch_code_vup_uses',String(rewardCodeUses));reward=1000;
+    message=rewardCodeUses===1?'Du fick 1 000 kr. vup kan användas en gång till.':'Du fick 1 000 kr.';
+  }else if(code==='fhj'){
+    if(fhjCodeUsed){codeMsgEl.textContent='fhj är redan använd.';return}
+    fhjCodeUsed=true;store.set('grisrusch_code_fhj','1');reward=2000;message='Du fick 2 000 kr.';
+  }else{codeMsgEl.textContent='Koden stämmer inte.';return}
+  money+=reward;saveMoney();codeInputEl.value='';
+  codeInputEl.disabled=allRewardCodesUsed();redeemBtnEl.disabled=allRewardCodesUsed();
+  codeMsgEl.textContent=allRewardCodesUsed()?`Klart! ${message} Alla koder är använda.`:`Klart! ${message}`;renderShop();
+}
+redeemBtnEl.addEventListener('click',redeemCode);
+codeInputEl.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();redeemCode()}});
+if(allRewardCodesUsed()){codeInputEl.disabled=true;redeemBtnEl.disabled=true;codeMsgEl.textContent='Alla koder är redan använda.'}
 function ownsLevel(k){return k==='farm'||store.get('grisrusch_level_'+k,'0')==='1'}
 function buyLevel(k){const level=LV[k];if(!level||ownsLevel(k))return;if(money<level.price){shopMsgEl.textContent='Samla fler kronor för att låsa upp banan.';return}money-=level.price;store.set('grisrusch_level_'+k,'1');saveMoney();shopMsgEl.textContent=`${level.name} är upplåst!`;renderShop()}
 function buyOrSelectPig(k){const pig=PIGS[k];if(!pig)return;if(ownedPigs.has(k)){selectedPig=k;store.set('grisrusch_pig',k);shopMsgEl.textContent=`${pig.name} är vald.`;renderShop();return}if(money<pig.price){shopMsgEl.textContent='Samla fler kronor för att köpa grisen.';return}money-=pig.price;ownedPigs.add(k);store.set('grisrusch_owned_pigs',[...ownedPigs].join(','));store.set('grisrusch_pig',k);selectedPig=k;saveMoney();shopMsgEl.textContent=`${pig.name} är köpt och vald!`;renderShop()}
@@ -150,7 +172,7 @@ function showMenu(){
   G.state='menu';G.obs=[];G.items=[];G.texts=[];G.score=0;
   P.alt=0;P.vel=0;P.grounded=true;P.sink=0;
   jumpSrc.clear();duckSrc.clear();
-  shopMsgEl.textContent='';updateMoneyUI();renderShop();menuEl.classList.remove('hidden');overEl.classList.add('hidden');pauseEl.classList.add('hidden');hud.classList.add('hidden');hintsEl.classList.remove('on');
+  shopMsgEl.textContent='';if(!allRewardCodesUsed())codeMsgEl.textContent='';updateMoneyUI();renderShop();menuEl.classList.remove('hidden');overEl.classList.add('hidden');pauseEl.classList.add('hidden');hud.classList.add('hidden');hintsEl.classList.remove('on');
 }
 let hintTimer=0;
 function startGame(k){
@@ -364,15 +386,20 @@ function drawBg(cy){
       else{c.fillStyle=mixC('#5e9a52','#173022',n*.85);circle(x,GY-12,13);c.fill();circle(x+14,GY-10,10);c.fill()}
     });
   }else{
-    hills(G.dist*.08,GY-74,22,.004,far);
-    hills(G.dist*.18,GY-37,16,.007,mid);
-    each(G.dist*.3,150,(x,i)=>{
-      const ht=34+hash(i+6)*38,w=18+hash(i+2)*9;
-      c.fillStyle=mixC('#3f8f64','#21473f',n*.75);rrp(x,GY-ht,w,ht,8);c.fill();
-      c.fillRect(x-9,GY-ht*.62,10,7);c.fillRect(x+w-1,GY-ht*.38,10,7);
-      c.fillStyle=mixC('#b5e08d','#607f72',n*.7);
-      for(let k=0;k<4;k++){const yy=GY-ht+8+k*9;c.fillRect(x+w*.28,yy,2,4);c.fillRect(x+w*.68,yy+3,2,4)}
-      const rockX=x+50+hash(i+10)*50,rockY=GY-18-hash(i+11)*12;c.fillStyle=mid;ell(rockX,rockY,20,7);c.fill();
+    const distant=mixC('#c99a65','#403746',n*.82),close=mixC('#b8794b','#443641',n*.82);
+    const rock=mixC('#9c6945','#342f38',n*.82),lit=mixC('#d9ad72','#65505a',n*.72);
+    const ridge=(off,step,base,height,col,seed)=>each(off,step,(x,i)=>{
+      const w=step+26,h=height*(.64+hash(i+seed)*.48);
+      const p1=base-h*(.48+hash(i+seed+1)*.2),p2=base-h*(.8+hash(i+seed+2)*.2),p3=base-h*(.5+hash(i+seed+3)*.23),p4=base-h*(.78+hash(i+seed+4)*.2);
+      c.fillStyle=col;c.beginPath();c.moveTo(x,base);c.lineTo(x+w*.16,p1);c.lineTo(x+w*.32,p2);c.lineTo(x+w*.48,p3);c.lineTo(x+w*.68,p4);c.lineTo(x+w*.84,base-h*.38);c.lineTo(x+w,base);c.closePath();c.fill();
+      c.fillStyle=lit;c.beginPath();c.moveTo(x+w*.32,p2);c.lineTo(x+w*.48,p3);c.lineTo(x+w*.52,base);c.closePath();c.fill();
+    });
+    ridge(G.dist*.025,210,GY+4,100,distant,410);
+    ridge(G.dist*.07,145,GY+7,70,close,620);
+    each(G.dist*.22,112,(x,i)=>{
+      const w=18+hash(i+810)*25,h=13+hash(i+820)*19,b=GY+5;
+      c.fillStyle=rock;c.beginPath();c.moveTo(x,b);c.lineTo(x+w*.12,b-h*.5);c.lineTo(x+w*.38,b-h);c.lineTo(x+w*.62,b-h*.68);c.lineTo(x+w*.82,b-h*.38);c.lineTo(x+w,b);c.closePath();c.fill();
+      c.fillStyle=lit;c.beginPath();c.moveTo(x+w*.38,b-h);c.lineTo(x+w*.62,b-h*.68);c.lineTo(x+w*.55,b);c.closePath();c.fill();
     });
   }
 }
@@ -463,6 +490,22 @@ function drawItem(it){
 }
 
 /* ---------- Grisen ---------- */
+function makeWoolTexture(){
+  const tex=document.createElement('canvas');tex.width=160;tex.height=128;
+  const tc=tex.getContext('2d'),colors=['#c5b28d','#fff8e4','#d4c29c','#b9a37b','#f4e8ca'];
+  let seed=73291;
+  const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+  tc.lineCap='round';
+  for(let i=0;i<7000;i++){
+    const x=rand()*tex.width,y=rand()*tex.height,len=2.5+rand()*5.5;
+    const a=(rand()-.5)*1.35,bend=(rand()-.5)*1.1,dx=Math.cos(a)*len,dy=Math.sin(a)*len;
+    tc.strokeStyle=colors[(rand()*colors.length)|0];tc.globalAlpha=.48+rand()*.42;tc.lineWidth=.55+rand()*.65;
+    tc.beginPath();tc.moveTo(x,y);tc.quadraticCurveTo(x+dx*.48-dy*bend*.22,y+dy*.48+dx*bend*.22,x+dx,y+dy);tc.stroke();
+  }
+  tc.globalAlpha=1;
+  return tex;
+}
+const WOOL_TEXTURE=makeWoolTexture();
 function drawPig(x,feet,pose){
   const t=P.t;
   if(pose!=='stuck'){const s=clamp(1-P.alt/160,.35,1);c.fillStyle='rgba(0,0,0,.18)';ell(x+6,GY+1,24*s,3.5*s);c.fill()}
@@ -491,24 +534,45 @@ function drawPig(x,feet,pose){
     else a=Math.sin(G.anim*30+i)*.3;
     const lx=LX[i],ly=-12,ex=lx+Math.sin(a)*len,ey=ly+Math.cos(a)*len;
     legTips.push({x:ex,y:ey});
-    c.strokeStyle=O;c.lineWidth=7.5;line(lx,ly,ex,ey);c.strokeStyle=S;c.lineWidth=5;line(lx,ly,ex,ey);
+    c.strokeStyle=O;c.lineWidth=selectedPig==='woolly'?6.5:7.5;line(lx,ly,ex,ey);c.strokeStyle=S;c.lineWidth=5;line(lx,ly,ex,ey);
+    if(selectedPig==='woolly'){
+      c.lineCap='round';
+      for(let j=0;j<7;j++){
+        const q=(j+1)/8,px=lx+(ex-lx)*q,py=ly+(ey-ly)*q;
+        const side=(hash(i*17+j*3)-.5)*4,dx=-(ey-ly)*.12,dy=(ex-lx)*.12;
+        c.strokeStyle=j%3===0?'#fff8e4':'#c3ae86';c.lineWidth=.7;
+        c.beginPath();c.moveTo(px+side,py);c.quadraticCurveTo(px+side+dx,py+dy,px+side+dx*1.5,py+dy*1.5);c.stroke();
+      }
+    }
     c.fillStyle='#5a2434';circle(ex,ey,2.6);c.fill();
   }
-  c.strokeStyle=O;c.lineWidth=2.2;const tw=Math.sin(G.anim*10)*2;
+  c.strokeStyle=O;c.lineWidth=selectedPig==='woolly'?1.8:2.2;const tw=Math.sin(G.anim*10)*2;
   c.beginPath();c.moveTo(-22,-24);c.bezierCurveTo(-30,-30+tw,-35,-20,-28,-19);c.bezierCurveTo(-24,-18,-26,-25,-30,-24);c.stroke();
   if(selectedPig==='woolly'){
-    c.fillStyle=B;for(const [wx,wy,wr] of [[-19,-29,7],[-12,-35,7],[-3,-36,7],[7,-34,7],[15,-29,6],[24,-30,5]]){circle(wx,wy,wr);c.fill()}
+    c.strokeStyle='#c3ae86';c.lineWidth=.8;
+    for(let i=0;i<7;i++){
+      const u=i/6,tx=-23-u*8,ty=-24+Math.sin(u*Math.PI)*4;
+      c.beginPath();c.moveTo(tx,ty);c.quadraticCurveTo(tx-1,ty-1.5,tx-2,ty+.7);c.stroke();
+    }
   }
   if(selectedPig==='brush'){
     c.fillStyle='#42291f';c.beginPath();c.moveTo(-20,-31);c.lineTo(-15,-43);c.lineTo(-11,-33);c.lineTo(-6,-47);c.lineTo(-1,-33);c.lineTo(5,-44);c.lineTo(9,-31);c.closePath();c.fill();
   }
-  ell(0,-22,23,15);fs(B,O,2);
-  ell(2,-14,15,5);c.fillStyle='rgba(234,138,162,.55)';c.fill();
-  ell(-8,-27,4,3);c.fillStyle='rgba(234,138,162,.6)';c.fill();
-  c.beginPath();c.moveTo(12,-33);c.lineTo(12,-45);c.lineTo(19,-36);c.closePath();fs(S,O,1.6);
-  circle(19,-26,12.5);fs(B,O,2);
-  c.save();c.translate(21,-36);c.rotate(earA);c.beginPath();c.moveTo(-5,1);c.lineTo(0,-11);c.lineTo(6,1);c.closePath();fs(S,O,1.6);c.restore();
-  ell(30.5,-23,6.5,5.5);fs(N,O,2);c.fillStyle=O;circle(28.6,-23,1.3);c.fill();circle(32.4,-23,1.3);c.fill();
+  ell(0,-22,23,15);fs(B,O,selectedPig==='woolly'?1.5:2);
+  if(selectedPig==='woolly'){
+    c.save();c.beginPath();c.ellipse(0,-22,22.2,14.2,0,0,Math.PI*2);c.clip();
+    c.drawImage(WOOL_TEXTURE,-40,-52,80,60);c.restore();
+  }
+  ell(2,-14,15,5);c.fillStyle=selectedPig==='woolly'?'rgba(181,151,108,.42)':'rgba(234,138,162,.55)';c.fill();
+  ell(-8,-27,4,3);c.fillStyle=selectedPig==='woolly'?'rgba(181,151,108,.3)':'rgba(234,138,162,.6)';c.fill();
+  c.beginPath();c.moveTo(12,-33);c.lineTo(12,-45);c.lineTo(19,-36);c.closePath();fs(S,O,selectedPig==='woolly'?1.25:1.6);
+  if(selectedPig==='woolly'){c.save();c.beginPath();c.moveTo(12,-33);c.lineTo(12,-45);c.lineTo(19,-36);c.closePath();c.clip();c.drawImage(WOOL_TEXTURE,-40,-52,80,60);c.restore()}
+  circle(19,-26,12.5);fs(B,O,selectedPig==='woolly'?1.5:2);
+  if(selectedPig==='woolly'){c.save();c.beginPath();c.arc(19,-26,11.7,0,Math.PI*2);c.clip();c.drawImage(WOOL_TEXTURE,-40,-52,80,60);c.restore()}
+  c.save();c.translate(21,-36);c.rotate(earA);c.beginPath();c.moveTo(-5,1);c.lineTo(0,-11);c.lineTo(6,1);c.closePath();fs(S,O,selectedPig==='woolly'?1.25:1.6);
+  if(selectedPig==='woolly'){c.save();c.beginPath();c.moveTo(-5,1);c.lineTo(0,-11);c.lineTo(6,1);c.closePath();c.clip();c.drawImage(WOOL_TEXTURE,-40,-52,80,60);c.restore()}
+  c.restore();
+  ell(30.5,-23,6.5,5.5);fs(N,O,selectedPig==='woolly'?1.5:2);c.fillStyle=O;circle(28.6,-23,1.3);c.fill();circle(32.4,-23,1.3);c.fill();
   if(selectedPig==='muddy'){
     c.save();c.beginPath();c.ellipse(0,-22,22.5,14.5,0,0,Math.PI*2);c.clip();
     c.fillStyle='#86532f';c.beginPath();c.moveTo(-24,-8);c.lineTo(-23,-19);c.lineTo(-17,-21);c.lineTo(-11,-19);c.lineTo(-6,-23);c.lineTo(1,-20);c.lineTo(8,-22);c.lineTo(14,-19);c.lineTo(19,-21);c.lineTo(24,-17);c.lineTo(24,-7);c.closePath();c.fill();
@@ -516,9 +580,6 @@ function drawPig(x,feet,pose){
     c.restore();
     c.lineCap='round';c.strokeStyle='#86532f';c.lineWidth=7;for(const tip of legTips){c.beginPath();c.moveTo(tip.x,tip.y);c.lineTo(tip.x+(tip.x<0?-1:1)*1.5,1);c.stroke()}
     c.strokeStyle='rgba(207,157,92,.65)';c.lineWidth=2;for(const tip of legTips){c.beginPath();c.moveTo(tip.x,tip.y+2);c.lineTo(tip.x+(tip.x<0?-1:1)*1.5,-2);c.stroke()}
-  }
-  if(selectedPig==='boar'){
-    c.fillStyle='#fff0c4';c.beginPath();c.moveTo(24,-20);c.lineTo(26,-12);c.lineTo(30,-19);c.closePath();c.fill();c.beginPath();c.moveTo(34,-19);c.lineTo(38,-13);c.lineTo(38,-21);c.closePath();c.fill();
   }
   c.fillStyle='rgba(255,110,140,.45)';circle(20,-19,3.2);c.fill();
   if(pose==='stuck'||pose==='crash'){c.strokeStyle='#2b1a20';c.lineWidth=1.8;line(19.5,-31.5,24.5,-26.5);line(24.5,-31.5,19.5,-26.5);ell(26,-15.5,2.6,2);c.fillStyle='#5a2434';c.fill()}

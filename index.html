@@ -48,8 +48,16 @@
   <div class="panel">
     <h1>Grisrusch</h1>
     <p class="sub">Samla äpplen och tryfflar, köp nya grisar och lås upp banor.</p>
-    <p class="version">Version 1.1.0</p>
+    <p class="version">Version 1.2.0</p>
     <p class="wallet-total">Pengar: <b id="moneyMenu">0</b> kr</p>
+    <div class="redeem">
+      <label for="codeInput">Kod</label>
+      <div class="redeem-row">
+        <input id="codeInput" type="text" placeholder="Skriv kod" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="codeMsg">
+        <button class="btn" id="redeemBtn" type="button">Lös in</button>
+      </div>
+      <p class="hint" id="codeMsg" aria-live="polite"></p>
+    </div>
     <h2 class="shop-heading">Välj bana</h2>
     <div class="levels" id="levels"></div>
     <h2 class="shop-heading">Välj gris</h2>
