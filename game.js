@@ -36,8 +36,13 @@ const LV={
   desert:{name:'Öknen',desc:'Sand, stenar och berg långt bort',price:1500,speed:1,
     sky:[['#64bde2','#f8dfae'],['#dc7558','#f4bd82'],['#201b3d','#553b59'],['#bd7891','#f8c99a']],
     far:['#e8b866','#493c48'],mid:['#d6974e','#70443d'],top:['#eab65f','#a96b48'],gnd:['#e3ad60','#8d5943'],mark:'#f6d488',
-    pit:['#9b6036','#d39850','#f3d37e'],dust:'#e8bd7c',gtypes:['cactus','rock'],bird:'vulture'}
+    pit:['#9b6036','#d39850','#f3d37e'],dust:'#e8bd7c',gtypes:['cactus','rock'],bird:'vulture'},
+  antarctica:{name:'Antarktis',desc:'Bonusbana · Rekord över 5 000 på alla fyra banor',bonus:true,speed:1.2,
+    sky:[['#347ca8','#d8f6ff'],['#9b6bd1','#ffe0f0'],['#081a46','#183c74'],['#658bd0','#ffe3e8']],
+    far:['#d3efff','#7898c9'],mid:['#b8e3f7','#718ec2'],top:['#f5fcff','#b9e8f7'],gnd:['#d6f4ff','#91c9e8'],mark:'#ffffff',
+    pit:['#4b91bd','#83c9e8','#e6fbff'],dust:'#f4fdff',gtypes:['iceberg','seal'],bird:'skua'}
 };
+const REGULAR_LEVELS=['farm','forest','city','desert'];
 const NIGHT=[0,.55,1,.5];
 
 /* ---------- Canvas & skalning ---------- */
@@ -129,8 +134,9 @@ let selectedPig=store.get('grisrusch_pig','classic');
 if(!PIGS[selectedPig]||!ownedPigs.has(selectedPig))selectedPig='classic';
 function updateMoneyUI(){moneyMenuEl.textContent=money;moneyHudEl.textContent=money}
 function saveMoney(){store.set('grisrusch_money',money);updateMoneyUI()}
-function ownsLevel(k){return k==='farm'||store.get('grisrusch_level_'+k,'0')==='1'}
-function buyLevel(k){const level=LV[k];if(!level||ownsLevel(k))return;if(money<level.price){shopMsgEl.textContent='Samla fler kronor för att låsa upp banan.';return}money-=level.price;store.set('grisrusch_level_'+k,'1');saveMoney();shopMsgEl.textContent=`${level.name} är upplåst!`;renderShop()}
+const bonusProgress=()=>REGULAR_LEVELS.filter(k=>getHi(k)>5000).length;
+function ownsLevel(k){if(k==='farm')return true;if(k==='antarctica')return bonusProgress()===REGULAR_LEVELS.length;return store.get('grisrusch_level_'+k,'0')==='1'}
+function buyLevel(k){const level=LV[k];if(!level||level.bonus||ownsLevel(k))return;if(money<level.price){shopMsgEl.textContent='Samla fler kronor för att låsa upp banan.';return}money-=level.price;store.set('grisrusch_level_'+k,'1');saveMoney();shopMsgEl.textContent=`${level.name} är upplåst!`;renderShop()}
 function buyOrSelectPig(k){const pig=PIGS[k];if(!pig)return;if(ownedPigs.has(k)){selectedPig=k;store.set('grisrusch_pig',k);shopMsgEl.textContent=`${pig.name} är vald.`;renderShop();return}if(money<pig.price){shopMsgEl.textContent='Samla fler kronor för att köpa grisen.';return}money-=pig.price;ownedPigs.add(k);store.set('grisrusch_owned_pigs',[...ownedPigs].join(','));store.set('grisrusch_pig',k);selectedPig=k;saveMoney();shopMsgEl.textContent=`${pig.name} är köpt och vald!`;renderShop()}
 updateMoneyUI();
 const isTouch=(window.matchMedia&&matchMedia('(pointer: coarse)').matches)||('ontouchstart' in window);
@@ -138,9 +144,9 @@ if(isTouch)$('helpTxt').textContent='Håll höger halva för att hoppa (längre 
 
 function renderShop(){
   $('levels').innerHTML=Object.keys(LV).map((k,i)=>{const L=LV[k],unlocked=ownsLevel(k);
-    const action=unlocked?'Spela':money>=L.price?`Köp för ${L.price} kr`:`Låst · ${L.price} kr`;
+    const action=unlocked?'Spela':L.bonus?`Låst · Rekord ${bonusProgress()}/4`:money>=L.price?`Köp för ${L.price} kr`:`Låst · ${L.price} kr`;
     return `<button class="lv${unlocked?'':' locked'}" data-k="${k}" aria-label="${L.name}: ${action}" style="--a:${L.sky[0][0]};--b:${L.sky[0][1]};--g:${L.top[0]};--d:${L.gnd[0]}"><span class="sw"></span><span class="meta"><span class="nm"><i>${i+1}</i>${L.name}</span><span class="ds">${L.desc}</span><span class="hs">Rekord <b>${getHi(k)}</b></span><span class="shop-action">${action}</span></span></button>`}).join('');
-  $('levels').querySelectorAll('.lv').forEach(b=>b.addEventListener('click',()=>ownsLevel(b.dataset.k)?startGame(b.dataset.k):buyLevel(b.dataset.k)));
+  $('levels').querySelectorAll('.lv').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.k;if(ownsLevel(k))startGame(k);else if(LV[k].bonus)shopMsgEl.textContent=`Rekord över 5 000 på varje vanlig bana låser upp Antarktis. ${bonusProgress()} av 4 klara.`;else buyLevel(k)}));
   $('pigs').innerHTML=Object.entries(PIGS).map(([k,p])=>{const owned=ownedPigs.has(k),selected=selectedPig===k;const action=selected?'Vald':owned?'Välj':`Köp · ${p.price} kr`;
     return `<button class="pig-card${selected?' selected':''}" data-pig="${k}" aria-label="${p.name}: ${action}"><span class="pig-icon">${p.icon}</span><span class="pig-name">${p.name}</span><span class="pig-price">${action}</span></button>`}).join('');
   $('pigs').querySelectorAll('.pig-card').forEach(b=>b.addEventListener('click',()=>buyOrSelectPig(b.dataset.pig)));
@@ -177,7 +183,7 @@ function gameOver(){
   G.state='over';
   const s=G.score,rec=s>G.hi;
   if(rec){G.hi=s;setHi(G.lvl,s)}
-  $('overTitle').textContent=G.cause==='mud'?(G.lvl==='city'?'Fast i pölen!':'Fast i leran!'):'Krock!';
+  $('overTitle').textContent=G.cause==='mud'?(G.lvl==='city'?'Fast i pölen!':G.lvl==='antarctica'?'Plums i isvaken!':'Fast i leran!'):'Krock!';
   $('ovScore').textContent=s;$('ovHi').textContent=G.hi;hiEl.textContent=G.hi;
   $('newRec').classList.toggle('hidden',!rec);
   overEl.classList.remove('hidden');blurAll();
@@ -202,7 +208,8 @@ const GT={
   cone:()=>Math.random()<.6?[26,36]:[54,36],
   bike:()=>[rnd(44,56)|0,rnd(34,40)|0],
   bench:()=>[rnd(44,56)|0,rnd(32,38)|0],
-  cactus:()=>Math.random()<.6?[30,44]:[38,56]
+  cactus:()=>Math.random()<.6?[30,44]:[38,56],
+  iceberg:()=>[rnd(36,58)|0,rnd(32,54)|0],seal:()=>[rnd(42,58)|0,rnd(24,34)|0]
 };
 function spawn(){
   const L=LV[G.lvl],sp=G.speed,s=G.score,x=W+30,r=Math.random();
@@ -363,6 +370,16 @@ function drawBg(cy){
         c.fillStyle=n>.1?'#ffe9a8':mixC('#e8e8f0','#555',n);circle(x+2,GY-55,4);c.fill()}
       else{c.fillStyle=mixC('#5e9a52','#173022',n*.85);circle(x,GY-12,13);c.fill();circle(x+14,GY-10,10);c.fill()}
     });
+  }else if(G.lvl==='antarctica'){
+    const distant=mixC('#b9e8ff','#304b83',n*.8),close=mixC('#e7f8ff','#536d9e',n*.75);
+    hills(G.dist*.025,GY-44,32,.004,distant);
+    each(G.dist*.13,190,(x,i)=>{
+      const w=90+hash(i+501)*75,h=34+hash(i+502)*48;
+      c.fillStyle=close;c.beginPath();c.moveTo(x,GY-22);c.lineTo(x+w*.12,GY-h*.65);c.lineTo(x+w*.27,GY-h);c.lineTo(x+w*.43,GY-h*.55);c.lineTo(x+w*.55,GY-h*.82);c.lineTo(x+w*.72,GY-h*.42);c.lineTo(x+w,GY-22);c.closePath();c.fill();
+      c.fillStyle=mixC('#fff','#b7d5f6',n*.5);c.beginPath();c.moveTo(x+w*.27,GY-h);c.lineTo(x+w*.43,GY-h*.55);c.lineTo(x+w*.36,GY-h*.68);c.closePath();c.fill();
+    });
+    each(G.dist*.2,260,(x,i)=>{const y=GY-78-hash(i+630)*45;c.fillStyle=mixC('#fff','#a9c5ed',n*.5);c.beginPath();c.moveTo(x,y+24);c.lineTo(x+8,y);c.lineTo(x+18,y+18);c.lineTo(x+30,y+4);c.lineTo(x+44,y+25);c.closePath();c.fill()});
+    if(n>.15){c.save();c.globalAlpha=n*.48;c.lineWidth=7;c.lineCap='round';for(let k=0;k<4;k++){c.strokeStyle=['#7bffda','#77caff','#b08bff','#9effd2'][k];c.beginPath();for(let x=0;x<=W;x+=16){const y=GY*.24+k*10+Math.sin(x*.012+G.anim*.7+k)*13+Math.sin(x*.025-G.anim*.35)*5;if(x===0)c.moveTo(x,y);else c.lineTo(x,y)}c.stroke()}c.restore()}
   }else{
     const distant=mixC('#c99a65','#403746',n*.82),close=mixC('#b8794b','#443641',n*.82);
     const rock=mixC('#9c6945','#342f38',n*.82),lit=mixC('#d9ad72','#65505a',n*.72);
@@ -387,6 +404,7 @@ function drawGroundAll(n){
   c.fillStyle=mixC(L.top[0],L.top[1],n*.6);c.fillRect(0,GY,W,7);
   c.fillStyle=`rgba(255,250,235,${.18+.4*n})`;c.fillRect(0,GY,W,1.6);
   if(G.lvl==='city'){c.fillStyle=L.mark;c.globalAlpha=.85;each(G.dist,60,x=>c.fillRect(x,GY+30,30,4));c.globalAlpha=1;c.fillStyle='rgba(0,0,0,.15)';each(G.dist,48,x=>c.fillRect(x,GY+7,2,9))}
+  else if(G.lvl==='antarctica'){c.fillStyle='rgba(255,255,255,.7)';each(G.dist,34,(x,i)=>{c.fillRect(x+hash(i)*12,GY+13,12+hash(i+2)*12,2);c.fillRect(x+hash(i+3)*18,GY+39,8+hash(i+4)*8,2)});c.fillStyle='rgba(93,169,211,.35)';each(G.dist,72,(x,i)=>{if(hash(i+8)>.55){c.beginPath();c.ellipse(x+hash(i+9)*20,GY+23,4,2,0,0,Math.PI*2);c.fill()}})}
   else{c.fillStyle=L.mark;each(G.dist,26,(x,i)=>{const h=hash(i);c.fillRect(x+h*10,GY+12+h*34,3+h*4,2.5)});
     c.fillStyle=mixC(L.top[0],L.top[1],n*.6);each(G.dist,22,(x,i)=>{if(hash(i+5)<.5){c.beginPath();c.moveTo(x,GY);c.lineTo(x+3,GY-5);c.lineTo(x+6,GY);c.fill()}})}
 }
@@ -422,6 +440,8 @@ function drawObs(o){
       c.strokeStyle='#33323a';c.lineWidth=2.5;line(seatX-5,seatY,seatX+5,seatY);c.stroke();line(barX-3,barY,barX+5,barY-2);c.stroke();line(crank-5,crankY+4,crank+5,crankY-4);c.stroke();
       c.fillStyle='#ffe066';circle(crank,crankY,2.2);c.fill();break}
     case 'cactus':{c.fillStyle='#26734b';rrp(x+w*.34,y+4,w*.32,h-4,9);c.fill();rrp(x+1,y+h*.38,w*.42,7,3);c.fill();c.fillRect(x+1,y+h*.25,7,h*.16);rrp(x+w*.58,y+h*.55,w*.4,7,3);c.fill();c.fillRect(x+w*.83,y+h*.39,7,h*.17);c.strokeStyle='#d9efaa';c.lineWidth=1;for(let k=0;k<5;k++){const yy=y+10+k*8;line(x+w*.4,yy,x+w*.31,yy+3);line(x+w*.6,yy+4,x+w*.69,yy+7)}break}
+    case 'iceberg':{c.beginPath();c.moveTo(x,y+h);c.lineTo(x+w*.12,y+h*.55);c.lineTo(x+w*.34,y+h*.12);c.lineTo(x+w*.48,y+h*.42);c.lineTo(x+w*.7,y);c.lineTo(x+w*.94,y+h*.48);c.lineTo(x+w,y+h);c.closePath();fs('#dff8ff','#78b8d5',2);c.fillStyle='rgba(255,255,255,.8)';c.beginPath();c.moveTo(x+w*.34,y+h*.12);c.lineTo(x+w*.48,y+h*.42);c.lineTo(x+w*.42,y+h*.38);c.closePath();c.fill();c.strokeStyle='rgba(83,165,204,.7)';c.lineWidth=1.5;line(x+w*.2,y+h*.72,x+w*.38,y+h*.83);line(x+w*.63,y+h*.62,x+w*.79,y+h*.55);break}
+    case 'seal':{ell(x+w*.52,y+h*.69,w*.48,h*.3);fs('#637e91','#354b60',2);ell(x+w*.72,y+h*.37,w*.22,h*.2);fs('#829bab','#354b60',1.5);c.fillStyle='#1f2c3b';circle(x+w*.78,y+h*.34,1.5);c.fill();c.fillStyle='#8fd7ec';c.beginPath();c.ellipse(x+w*.2,y+h*.77,w*.25,h*.11,-.3,0,Math.PI*2);c.fill();c.strokeStyle='#d6f4ff';c.lineWidth=1;line(x+w*.76,y+h*.45,x+w*.88,y+h*.49);c.stroke();break}
     case 'cone':{const k=w>40?2:1,cw=w/k;for(let i=0;i<k;i++){const cx=x+cw*i+cw/2,b=y+h-5,l=cx-cw/2+3,r=cx+cw/2-3;rrp(cx-cw/2,b,cw,5,2);fs('#33343a');
       c.beginPath();c.moveTo(l,b);c.lineTo(cx-2,y);c.lineTo(cx+2,y);c.lineTo(r,b);c.closePath();fs('#ff7a1a','#9c3d00',2);
       c.fillStyle='#fff';for(const f of[.35,.65]){const t1=f,t2=f+.12,yy1=y+(b-y)*t1,yy2=y+(b-y)*t2,w1=(r-l)/2*t1,w2=(r-l)/2*t2;c.beginPath();c.moveTo(cx-w1,yy1);c.lineTo(cx+w1,yy1);c.lineTo(cx+w2,yy2);c.lineTo(cx-w2,yy2);c.closePath();c.fill()}}break}
@@ -443,7 +463,7 @@ function drawBird(o){
     c.fillStyle='#ffd23f';circle(-10,-1,3.8);c.fill();circle(-2,-1,3.8);c.fill();c.fillStyle='#1a1a1a';circle(-10.5,-1,1.8);c.fill();circle(-2.5,-1,1.8);c.fill();
     c.fillStyle='#e08a2a';c.beginPath();c.moveTo(-8,2);c.lineTo(-4,2);c.lineTo(-6,6);c.fill();
   }else{
-    const col=type==='crow'?['#262833','#454859','#f2a33a','#9aa0b8']:type==='vulture'?['#58423d','#765444','#e69b45','#b59570']:['#9aa3b2','#6d7789','#f0a04a','#4a5262'];
+    const col=type==='crow'?['#262833','#454859','#f2a33a','#9aa0b8']:type==='vulture'?['#58423d','#765444','#e69b45','#b59570']:type==='skua'?['#4d5867','#8d9cad','#f1a94d','#d5e5f0']:['#9aa3b2','#6d7789','#f0a04a','#4a5262'];
     c.fillStyle=col[0];c.beginPath();c.moveTo(14,0);c.lineTo(25,-5);c.lineTo(25,5);c.closePath();c.fill();
     ell(2,2,16,8.5);fs(col[0],col[3],1.5);
     if(type==='pigeon'){ell(-9,1,4.5,6.5);c.fillStyle='#5f9c86';c.fill()}
