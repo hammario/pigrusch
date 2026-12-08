@@ -380,14 +380,14 @@ function drawBg(cy){
     const trunk=mixC('#765237','#302f32',n*.7),rock=mixC('#71836a','#3b4b50',n*.65),rockLight=mixC('#9aaa7c','#687780',n*.65);
     hills(G.dist*.025,GY-24,24,.004,deep);
     // Massive canopy trees in the far background
-    each(G.dist*.045,245,(x,i)=>{
-      const h=GY*(.58+hash(i+701)*.18),w=30+hash(i+702)*20,top=GY-h;
+    each(G.dist*.045,148,(x,i)=>{
+      const h=GY*(.42+hash(i+701)*.36),w=34+hash(i+702)*36,top=GY-h,cw=34+hash(i+703)*32,ch=17+hash(i+704)*15;
       c.fillStyle=deep;c.beginPath();c.moveTo(x-w/2,GY+2);c.lineTo(x-w*.35,top+42);c.lineTo(x-w*.8,top+65);c.lineTo(x-w*.55,top+20);c.lineTo(x-w*.95,top+34);c.lineTo(x-w*.42,top-5);c.lineTo(x,top-26);c.lineTo(x+w*.48,top+4);c.lineTo(x+w*.9,top+30);c.lineTo(x+w*.48,top+44);c.lineTo(x+w*.34,GY+2);c.closePath();c.fill();
       c.fillStyle=trunk;c.fillRect(x-w*.22,top+20,w*.44,h-18);
-      c.strokeStyle=trunk;c.lineCap='round';c.lineWidth=7;c.beginPath();c.moveTo(x,top+h*.48);c.quadraticCurveTo(x-25,top+h*.27,x-57,top+h*.3);c.moveTo(x-57,top+h*.3);c.lineTo(x-77,top+h*.19);c.moveTo(x,top+h*.39);c.quadraticCurveTo(x+27,top+h*.2,x+54,top+h*.25);c.lineTo(x+70,top+h*.13);c.stroke();
-      c.fillStyle=leaf;for(let j=0;j<5;j++){const a=j*Math.PI*.4;c.beginPath();c.ellipse(x+Math.cos(a)*34,top+Math.sin(a)*15,49,22,a,0,Math.PI*2);c.fill()}
-      c.fillStyle=light;circle(x,top-2,20+hash(i+703)*8);c.fill();
-      for(let j=0;j<3;j++){const vx=x+(j-1)*31,vy=top+8,vlen=30+hash(i*9+j+760)*52;c.strokeStyle=leaf;c.lineWidth=2.3;c.beginPath();c.moveTo(vx,vy);c.bezierCurveTo(vx-5,vy+vlen*.35,vx+5,vy+vlen*.65,vx+(j-1)*7,vy+vlen);c.stroke();for(let q=1;q<=3;q++){const ly=vy+vlen*q/4,side=q%2?1:-1;c.fillStyle=q%2?light:leaf;c.beginPath();c.ellipse(vx+side*5,ly,6,2.4,side*.5,0,Math.PI*2);c.fill()}}
+      c.strokeStyle=trunk;c.lineCap='round';c.lineWidth=7;c.beginPath();c.moveTo(x,top+h*.48);c.quadraticCurveTo(x-w*.4,top+h*.27,x-w*.82,top+h*.3);c.moveTo(x-w*.82,top+h*.3);c.lineTo(x-w*1.1,top+h*.19);c.moveTo(x,top+h*.39);c.quadraticCurveTo(x+w*.38,top+h*.2,x+w*.77,top+h*.25);c.lineTo(x+w,top+h*.13);c.stroke();
+      c.fillStyle=leaf;for(let j=0;j<5;j++){const a=j*Math.PI*.4;c.beginPath();c.ellipse(x+Math.cos(a)*cw*.7,top+Math.sin(a)*ch*.7,cw,ch,a,0,Math.PI*2);c.fill()}
+      c.fillStyle=light;circle(x,top-2,cw*.48+hash(i+705)*8);c.fill();
+      for(let j=0;j<3;j++){const vx=x+(j-1)*cw*.75,vy=top+8,vlen=30+hash(i*9+j+760)*52;c.strokeStyle=leaf;c.lineWidth=2.3;c.beginPath();c.moveTo(vx,vy);c.bezierCurveTo(vx-5,vy+vlen*.35,vx+5,vy+vlen*.65,vx+(j-1)*7,vy+vlen);c.stroke();for(let q=1;q<=3;q++){const ly=vy+vlen*q/4,side=q%2?1:-1;c.fillStyle=q%2?light:leaf;c.beginPath();c.ellipse(vx+side*5,ly,6,2.4,side*.5,0,Math.PI*2);c.fill()}}
     });
     // Large rounded boulders among the trees
     each(G.dist*.16,188,(x,i)=>{
@@ -397,11 +397,11 @@ function drawBg(cy){
       c.fillStyle=light;ell(x+w*.72,b-h*.36,w*.09,3,-.25);c.fill();ell(x+w*.17,b-h*.22,w*.07,2,.2);c.fill();
     });
     // A closer layer of broad leafy trees
-    each(G.dist*.25,158,(x,i)=>{
-      const h=108+hash(i+740)*70,w=18+hash(i+741)*14,top=GY-h;
+    each(G.dist*.25,94,(x,i)=>{
+      const h=76+hash(i+740)*142,w=15+hash(i+741)*24,top=GY-h,cw=24+hash(i+742)*22,ch=12+hash(i+743)*13;
       c.fillStyle=trunk;c.beginPath();c.moveTo(x-w/2,GY+2);c.lineTo(x-w*.26,top+14);c.lineTo(x+w*.22,top+14);c.lineTo(x+w/2,GY+2);c.closePath();c.fill();
       c.strokeStyle=trunk;c.lineWidth=4;c.lineCap='round';c.beginPath();c.moveTo(x,top+56);c.quadraticCurveTo(x-17,top+31,x-39,top+35);c.moveTo(x,top+48);c.quadraticCurveTo(x+17,top+27,x+37,top+30);c.stroke();
-      c.fillStyle=mid;for(let j=0;j<4;j++){const a=j*Math.PI*.5;c.beginPath();c.ellipse(x+Math.cos(a)*25,top+Math.sin(a)*12,35,19,a,0,Math.PI*2);c.fill()}
+      c.fillStyle=mid;for(let j=0;j<4;j++){const a=j*Math.PI*.5;c.beginPath();c.ellipse(x+Math.cos(a)*cw*.65,top+Math.sin(a)*ch*.65,cw,ch,a,0,Math.PI*2);c.fill()}
       c.fillStyle=light;circle(x+8,top-4,9);c.fill();
       for(let j=0;j<2;j++){const vx=x+(j?19:-19),vy=top+4,vlen=24+hash(i*11+j+780)*34;c.strokeStyle=leaf;c.lineWidth=1.8;c.beginPath();c.moveTo(vx,vy);c.quadraticCurveTo(vx+7,vy+vlen*.55,vx-3,vy+vlen);c.stroke();c.fillStyle=light;c.beginPath();c.ellipse(vx+3,vy+vlen*.7,5,2,-.4,0,Math.PI*2);c.fill()}
     });
