@@ -115,7 +115,6 @@ const jumpSrc=new Set(),duckSrc=new Set();
 const $=id=>document.getElementById(id);
 const hud=$('hud'),scoreEl=$('score'),hiEl=$('hi'),menuEl=$('menu'),pauseEl=$('pause'),overEl=$('over'),hintsEl=$('hints');
 const moneyMenuEl=$('moneyMenu'),moneyHudEl=$('moneyHud'),shopMsgEl=$('shopMsg');
-const codeInputEl=$('codeInput'),redeemBtnEl=$('redeemBtn'),codeMsgEl=$('codeMsg');
 const PIGS={
   classic:{name:'Rosa gris',price:0,icon:'🐷'},
   muddy:{name:'Lerig gris',price:300,icon:'🐷'},
@@ -124,33 +123,12 @@ const PIGS={
   brush:{name:'Penselsvin',price:1400,icon:'🐗'}
 };
 let money=getMoney();
-const rewardUsesSaved=store.get('grisrusch_code_vup_uses',store.get('grisrusch_code_reward1000',store.get('grisrusch_code_pigs123','0')));
-let rewardCodeUses=Math.min(2,Math.max(0,parseInt(rewardUsesSaved,10)||0));
-let fhjCodeUsed=store.get('grisrusch_code_fhj','0')==='1';
 let ownedPigs=new Set(store.get('grisrusch_owned_pigs','classic').split(',').filter(Boolean));
 ownedPigs.add('classic');
 let selectedPig=store.get('grisrusch_pig','classic');
 if(!PIGS[selectedPig]||!ownedPigs.has(selectedPig))selectedPig='classic';
 function updateMoneyUI(){moneyMenuEl.textContent=money;moneyHudEl.textContent=money}
 function saveMoney(){store.set('grisrusch_money',money);updateMoneyUI()}
-function allRewardCodesUsed(){return rewardCodeUses>=2&&fhjCodeUsed}
-function redeemCode(){
-  const code=codeInputEl.value.trim().toLowerCase();let reward=0,message='';
-  if(code==='vup'){
-    if(rewardCodeUses>=2){codeMsgEl.textContent='vup är redan använd två gånger.';return}
-    rewardCodeUses++;store.set('grisrusch_code_vup_uses',String(rewardCodeUses));reward=1000;
-    message=rewardCodeUses===1?'Du fick 1 000 kr. vup kan användas en gång till.':'Du fick 1 000 kr.';
-  }else if(code==='fhj'){
-    if(fhjCodeUsed){codeMsgEl.textContent='fhj är redan använd.';return}
-    fhjCodeUsed=true;store.set('grisrusch_code_fhj','1');reward=2000;message='Du fick 2 000 kr.';
-  }else{codeMsgEl.textContent='Koden stämmer inte.';return}
-  money+=reward;saveMoney();codeInputEl.value='';
-  codeInputEl.disabled=allRewardCodesUsed();redeemBtnEl.disabled=allRewardCodesUsed();
-  codeMsgEl.textContent=allRewardCodesUsed()?`Klart! ${message} Alla koder är använda.`:`Klart! ${message}`;renderShop();
-}
-redeemBtnEl.addEventListener('click',redeemCode);
-codeInputEl.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();redeemCode()}});
-if(allRewardCodesUsed()){codeInputEl.disabled=true;redeemBtnEl.disabled=true;codeMsgEl.textContent='Alla koder är redan använda.'}
 function ownsLevel(k){return k==='farm'||store.get('grisrusch_level_'+k,'0')==='1'}
 function buyLevel(k){const level=LV[k];if(!level||ownsLevel(k))return;if(money<level.price){shopMsgEl.textContent='Samla fler kronor för att låsa upp banan.';return}money-=level.price;store.set('grisrusch_level_'+k,'1');saveMoney();shopMsgEl.textContent=`${level.name} är upplåst!`;renderShop()}
 function buyOrSelectPig(k){const pig=PIGS[k];if(!pig)return;if(ownedPigs.has(k)){selectedPig=k;store.set('grisrusch_pig',k);shopMsgEl.textContent=`${pig.name} är vald.`;renderShop();return}if(money<pig.price){shopMsgEl.textContent='Samla fler kronor för att köpa grisen.';return}money-=pig.price;ownedPigs.add(k);store.set('grisrusch_owned_pigs',[...ownedPigs].join(','));store.set('grisrusch_pig',k);selectedPig=k;saveMoney();shopMsgEl.textContent=`${pig.name} är köpt och vald!`;renderShop()}
@@ -172,7 +150,7 @@ function showMenu(){
   G.state='menu';G.obs=[];G.items=[];G.texts=[];G.score=0;
   P.alt=0;P.vel=0;P.grounded=true;P.sink=0;
   jumpSrc.clear();duckSrc.clear();
-  shopMsgEl.textContent='';if(!allRewardCodesUsed())codeMsgEl.textContent='';updateMoneyUI();renderShop();menuEl.classList.remove('hidden');overEl.classList.add('hidden');pauseEl.classList.add('hidden');hud.classList.add('hidden');hintsEl.classList.remove('on');
+  shopMsgEl.textContent='';updateMoneyUI();renderShop();menuEl.classList.remove('hidden');overEl.classList.add('hidden');pauseEl.classList.add('hidden');hud.classList.add('hidden');hintsEl.classList.remove('on');
 }
 let hintTimer=0;
 function startGame(k){

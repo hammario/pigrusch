@@ -22,7 +22,7 @@
 {"@context":"https://schema.org","@type":"VideoGame","name":"Grisrusch","url":"https://hammario.github.io/pigrusch/","image":"https://hammario.github.io/pigrusch/og-image.png","description":"Gratis endless runner i webbläsaren med fyra banor, samlarpengar och valbara grisar.","genre":["Endless runner","Arkad"],"gamePlatform":["Webbläsare","Mobil","Dator"],"applicationCategory":"Game","operatingSystem":"Alla med modern webbläsare","inLanguage":"sv","playMode":"SinglePlayer","offers":{"@type":"Offer","price":"0","priceCurrency":"SEK"}}
 </script>
 
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=1.2.0">
 </head>
 <body>
 
@@ -50,14 +50,6 @@
     <p class="sub">Samla äpplen och tryfflar, köp nya grisar och lås upp banor.</p>
     <p class="version">Version 1.2.0</p>
     <p class="wallet-total">Pengar: <b id="moneyMenu">0</b> kr</p>
-    <div class="redeem">
-      <label for="codeInput">Kod</label>
-      <div class="redeem-row">
-        <input id="codeInput" type="text" placeholder="Skriv kod" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="codeMsg">
-        <button class="btn" id="redeemBtn" type="button">Lös in</button>
-      </div>
-      <p class="hint" id="codeMsg" aria-live="polite"></p>
-    </div>
     <h2 class="shop-heading">Välj bana</h2>
     <div class="levels" id="levels"></div>
     <h2 class="shop-heading">Välj gris</h2>
@@ -86,6 +78,6 @@
 </div>
 </div>
 
-<script src="game.js"></script>
+<script src="game.js?v=1.2.0"></script>
 </body>
 </html>
